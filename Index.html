@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M-Sci Project Goal+ | ระบบบริหารแผนงาน โครงการ และตัวชี้วัด คณะวิทยาการจัดการ</title>
+  <!-- โหลด Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- โหลดฟอนต์ Inter และ Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F8F9FC;
+      --bg-card: #FFFFFF;
+      --text-primary: #1E293B;
+      --text-secondary: #64748B;
+      --brand-pink: #D94E7A;
+      --brand-blue: #5C9CE6;
+      --brand-border: #E2E8F0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Sarabun', 'Inter', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .stratos-card {
+      background: var(--bg-card);
+      border: 1px solid var(--brand-border);
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .sidebar-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+    .sidebar-btn:hover {
+      background-color: #F1F5F9;
+      color: #0F172A;
+    }
+    .sidebar-btn.active {
+      background: linear-gradient(135deg, #D94E7A 0%, #5C9CE6 100%);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(217, 78, 122, 0.25);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white bg-slate-900/95 transition-all duration-300"></div>
+
+  <!-- Mobile Top Header -->
+  <div class="lg:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-gray-200 sticky top-0 z-40">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white font-bold text-sm" style="background: linear-gradient(135deg, #D94E7A, #5C9CE6);">M</div>
+      <div>
+        <div class="text-sm font-bold leading-tight">M-Sci Project Goal+</div>
+        <div class="text-[10px] text-slate-500">คณะวิทยาการจัดการ มสด.</div>
+      </div>
+    </div>
+    <button type="button" onclick="toggleMobileSidebar()" class="p-2 rounded-lg border border-gray-200 text-slate-600 hover:bg-slate-50">
+      ☰ เมนู
+    </button>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="app-sidebar" class="hidden lg:flex flex-col w-full lg:w-72 shrink-0 bg-white border-r border-gray-200 p-4 lg:min-h-screen lg:sticky lg:top-0 lg:h-screen overflow-y-auto z-30">
+    <div class="hidden lg:flex items-center gap-3 px-2 mb-5">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-sm" style="background: linear-gradient(135deg, #D94E7A, #5C9CE6);">M</div>
+      <div>
+        <div class="text-sm font-bold text-slate-800 leading-tight">M-Sci Project Goal+</div>
+        <div class="text-[11px] text-slate-500">ปีงบประมาณ พ.ศ. 2570</div>
+      </div>
+    </div>
+
+    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">เมนูหลักระบบ</div>
+    <nav class="space-y-1 flex-1">
+      <button type="button" class="sidebar-btn active" data-tab="tab-dashboard" onclick="switchTab('tab-dashboard', this)">
+        <span>📊</span><span>1. ภาพรวมแดชบอร์ด</span>
+      </button>
+      <button type="button" class="sidebar-btn" data-tab="tab-plan" onclick="switchTab('tab-plan', this)">
+        <span>📝</span><span>2. เสนอโครงการประกอบแผน</span>
+      </button>
+      <button type="button" class="sidebar-btn" data-tab="tab-review" onclick="switchTab('tab-review', this)">
+        <span>✅</span><span>3. พิจารณา/อนุมัติโครงการ</span>
+      </button>
+      <button type="button" class="sidebar-btn" data-tab="tab-projects" onclick="switchTab('tab-projects', this)">
+        <span>📁</span><span>4. โครงการคณะวิทยาการจัดการ</span>
+      </button>
+      <button type="button" class="sidebar-btn" data-tab="tab-disbursement" onclick="switchTab('tab-disbursement', this)">
+        <span>💰</span><span>5. การเบิกจ่ายและพัสดุ</span>
+      </button>
+      <button type="button" class="sidebar-btn" data-tab="tab-quarterly" onclick="switchTab('tab-quarterly', this)">
+        <span>🗓️</span><span>6. รายงานผลรายไตรมาส (Q1–Q4)</span>
+      </button>
+      <button type="button" class="sidebar-btn" data-tab="tab-sdu-goal" onclick="switchTab('tab-sdu-goal', this)">
+        <span>🎯</span><span>7. รายงานตัวชี้วัด SDU GOAL Plus+</span>
+      </button>
+      <button type="button" class="sidebar-btn" data-tab="tab-qa" onclick="switchTab('tab-qa', this)">
+        <span>🏅</span><span>8. รายงานการประกันคุณภาพ (SAR  QA)</span>
+      </button>
+    </nav>
+
+    <div class="mt-6 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+      <div class="font-bold text-slate-800 mb-1">คณะวิทยาการจัดการ</div>
+      <div>มหาวิทยาลัยสวนดุสิต</div>
+      <div class="mt-2 inline-flex items-center gap-1.5 text-emerald-600 font-semibold">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> พร้อมใช้งาน (Offline / Sheets Sync)
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-full overflow-x-hidden space-y-6">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-panel active space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-800">ภาพรวมแผนปฏิบัติการและงบประมาณ ปี 2570</h1>
+          <p class="text-xs sm:text-sm text-slate-500">ติดตามสถานะโครงการ งบประมาณ ความสอดคล้อง SDU GOAL Plus+ และไทม์ไลน์ Gantt</p>
+        </div>
+        <button type="button" onclick="resetDemoData()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 self-start sm:self-auto">
+          🔄 รีเซ็ตข้อมูลตัวอย่าง
+        </button>
+      </div>
+
+      <!-- KPI Budget Cards -->
+      <div id="dashboard-kpi-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+
+      <!-- Charts Row: Status Donut + Power P1-P5 & Mgmt Bar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="stratos-card p-5 lg:col-span-5">
+          <h3 class="text-sm font-bold text-slate-800">สัดส่วนสถานะโครงการ</h3>
+          <p class="text-xs text-slate-500 mb-4">จำแนกตามขั้นตอนการอนุมัติและดำเนินงาน</p>
+          <div id="dashboard-status-chart" class="flex flex-col sm:flex-row items-center justify-center gap-6"></div>
+        </div>
+
+        <div class="stratos-card p-5 lg:col-span-7">
+          <h3 class="text-sm font-bold text-slate-800">เปรียบเทียบการดำเนินการแต่ละ Power (P1–P5 & Mgmt)</h3>
+          <p class="text-xs text-slate-500 mb-4">สอดคล้องกับเมนูที่ 7: 5 Power หลักของมหาวิทยาลัย และ Power of Management</p>
+          <div id="dashboard-power-chart" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- GANTT TIMELINE CHART (FY 2570) -->
+      <div class="stratos-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">แผนภูมิ Gantt ความคืบหน้าโครงการ (ต.ค. 2569 – ก.ย. 2570)</h3>
+            <p class="text-xs mt-0.5 text-slate-500">จัดกลุ่มตาม Power • เส้นสีแดงแสดงเดือนปัจจุบัน (ธ.ค. 2569) • นำเมาส์ชี้ที่แท่งโครงการเพื่อดูรายละเอียด</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] shrink-0">
+            <button type="button" onclick="syncGanttFromGoogleSheet()" class="px-3 py-1.5 rounded-lg font-bold text-white shadow-sm hover:opacity-90 transition" style="background-color: #5C9CE6;">
+              📥 ดึงรายชื่อจาก Google Sheets
+            </button>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: #5C9CE6;"></span><span>อนุมัติ/เสร็จสิ้น</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: #D94E7A;"></span><span>กำลังดำเนินการ/รออนุมัติ</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block bg-gray-300"></span><span>ยังไม่ดำเนินการ</span></span>
+          </div>
+        </div>
+        <div id="dashboard-gantt-chart" class="w-full overflow-x-auto pb-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PROPOSE PROJECT ==================== -->
+    <section id="tab-plan" class="tab-panel space-y-5">
+      <div class="stratos-card p-6">
+        <h2 class="text-lg font-bold text-slate-800 mb-1">2. เสนอโครงการประกอบแผนปฏิบัติการ ปี 2570</h2>
+        <p class="text-xs text-slate-500 mb-5">กรอกรายละเอียดโครงการเบื้องต้นเพื่อส่งเข้าสู่กระบวนการพิจารณาอนุมัติ</p>
+        <form onsubmit="handleAddProject(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div>
+            <label class="block font-semibold mb-1">รหัสโครงการ</label>
+            <input id="new-proj-code" type="text" placeholder="เช่น 1-20" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-300" required />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">ชื่อโครงการ</label>
+            <input id="new-proj-title" type="text" placeholder="ระบุชื่อโครงการเต็ม" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-300" required />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">ผู้รับผิดชอบโครงการ</label>
+            <input id="new-proj-lead" type="text" placeholder="ชื่อ-นามสกุล" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-300" required />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">หน่วยงาน / หลักสูตร</label>
+            <input id="new-proj-unit" type="text" value="คณะวิทยาการจัดการ" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-300" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">งบประมาณที่เสนอ (บาท)</label>
+            <input id="new-proj-budget" type="number" min="0" value="50000" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-300" required />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">ระยะเวลาดำเนินการ (พ.ศ.)</label>
+            <input id="new-proj-yymm" type="text" placeholder="เช่น ต.ค. 2569 – มี.ค. 2570" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-300" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">ตัวชี้วัด KR หลัก (SDU GOAL Plus+)</label>
+            <select id="new-proj-kr" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-pink-300"></select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">เลขบันทึกข้อความ (ถ้ามี)</label>
+            <input id="new-proj-memo" type="text" placeholder="เช่น อว 7815/0123" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-300" />
+          </div>
+          <div class="md:col-span-2 flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl font-bold text-white text-xs shadow-sm hover:opacity-90 transition" style="background: linear-gradient(135deg, #D94E7A, #5C9CE6);">
+              ➕ บันทึกเสนอโครงการ
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: REVIEW / APPROVAL ==================== -->
+    <section id="tab-review" class="tab-panel space-y-5">
+      <div class="stratos-card p-6">
+        <h2 class="text-lg font-bold text-slate-800 mb-1">3. พิจารณา / อนุมัติโครงการ</h2>
+        <p class="text-xs text-slate-500 mb-4">เปลี่ยนสถานะการอนุมัติและระบุเลขบันทึกข้อความ E-Office สำหรับแต่ละโครงการ</p>
+        <div id="review-table-container" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: FACULTY PROJECTS ==================== -->
+    <section id="tab-projects" class="tab-panel space-y-5">
+      <div class="stratos-card p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">4. โครงการคณะวิทยาการจัดการ</h2>
+            <p class="text-xs text-slate-500">แสดงชื่อโครงการ พร้อมผู้รับผิดชอบ หน่วยงาน เลขบันทึกข้อความ และกิจกรรมย่อยใต้ชื่อโครงการ</p>
+          </div>
+          <input id="search-project-input" type="text" oninput="renderProjects()" placeholder="🔍 ค้นหาชื่อโครงการ, รหัส, ผู้รับผิดชอบ, กิจกรรม..." class="px-3 py-2 rounded-xl border border-slate-200 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-300" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr class="bg-slate-50 border-y border-slate-200 text-xs text-slate-600">
+                <th class="py-3 px-4 font-bold">ชื่อโครงการ</th>
+                <th class="py-3 px-3 font-bold">ระยะเวลา (พ.ศ.)</th>
+                <th class="py-3 px-3 font-bold text-right">งบประมาณ</th>
+                <th class="py-3 px-3 font-bold text-right">เบิกจ่าย</th>
+                <th class="py-3 px-3 font-bold text-center">คืบหน้า</th>
+                <th class="py-3 px-3 font-bold text-center">สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="projects-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: DISBURSEMENT ==================== -->
+    <section id="tab-disbursement" class="tab-panel space-y-5">
+      <div class="stratos-card p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">5. การเบิกจ่ายและพัสดุ</h2>
+            <p class="text-xs text-slate-500">บันทึกรายการเบิกจ่ายจริงและจัดซื้อจัดจ้าง/พัสดุ เพื่อคำนวณยอดเบิกจ่ายอัตโนมัติในแดชบอร์ดและเมนูที่ 4</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" onclick="setDisbFilter('ALL')" class="disb-filter-btn px-3 py-1.5 rounded-full font-bold bg-slate-800 text-white" data-type="ALL">ทั้งหมด</button>
+            <button type="button" onclick="setDisbFilter('เบิกจ่าย')" class="disb-filter-btn px-3 py-1.5 rounded-full font-bold bg-slate-100 text-slate-600" data-type="เบิกจ่าย">💰 เบิกจ่าย</button>
+            <button type="button" onclick="setDisbFilter('พัสดุ')" class="disb-filter-btn px-3 py-1.5 rounded-full font-bold bg-slate-100 text-slate-600" data-type="พัสดุ">📦 จัดซื้อจัดจ้าง/พัสดุ</button>
+          </div>
+        </div>
+
+        <div id="disb-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+        <form onsubmit="handleAddDisbursement(event)" class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
+          <h3 class="font-bold text-slate-800 text-sm">บันทึกรายการเบิกจ่าย / พัสดุ</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            <div class="md:col-span-2">
+              <label class="block font-semibold mb-1">โครงการ *</label>
+              <select id="disb-project" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" required></select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">ประเภทเอกสาร *</label>
+              <select id="disb-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                <option value="เบิกจ่าย">เบิกจ่าย (กค.)</option>
+                <option value="พัสดุ">จัดซื้อจัดจ้าง / พัสดุ</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">สถานะ *</label>
+              <select id="disb-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                <option value="เบิกจ่ายแล้ว">เบิกจ่ายแล้ว</option>
+                <option value="อยู่ระหว่างตรวจรับ">อยู่ระหว่างตรวจรับ</option>
+                <option value="รอดำเนินการ">รอดำเนินการ</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block font-semibold mb-1">กิจกรรมย่อย / รายการที่เบิกหรือจัดซื้อ *</label>
+              <input id="disb-activity" type="text" placeholder="เช่น ค่าวิทยากร, ค่าอาหารว่าง, จัดซื้อวัสดุสำนักงาน" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" required />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">เลขที่เอกสาร กค. / ใบสั่งซื้อ *</label>
+              <input id="disb-form" type="text" placeholder="เช่น กค. 08/2570" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" required />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">จำนวนเงิน (บาท) *</label>
+              <input id="disb-amount" type="number" min="1" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" required />
+            </div>
+          </div>
+          <div class="flex justify-end pt-1">
+            <button type="submit" class="px-5 py-2.5 rounded-xl font-bold text-white shadow-sm hover:opacity-90" style="background-color: #5C9CE6;">
+              ➕ บันทึกรายการเบิกจ่าย/พัสดุ
+            </button>
+          </div>
+        </form>
+
+        <div id="disbursement-table-container" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: QUARTERLY REPORTS (Q1-Q4) ==================== -->
+    <section id="tab-quarterly" class="tab-panel space-y-5">
+      <div class="stratos-card p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">6. รายงานผลรายไตรมาส (Q1–Q4)</h2>
+            <p class="text-xs text-slate-500">บันทึกข้อมูลครั้งเดียว ระบบจะนำไปสังเคราะห์เป็นร่างคำบรรยายประกันคุณภาพในเมนูที่ 8 อัตโนมัติ</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="syncQuarterlyFromGoogleSheet()" class="px-3 py-1.5 rounded-xl font-bold text-white text-xs shadow-sm hover:opacity-90" style="background-color: #5C9CE6;">
+              📥 ดึงข้อมูลจาก Google Sheets
+            </button>
+            <button type="button" onclick="exportQuarterlyCSV()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              📤 ส่งออก CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="setQuarterlyFilter('ALL')" class="q-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-white" data-q="ALL">ทั้งหมด</button>
+          <button type="button" onclick="setQuarterlyFilter('Q1')" class="q-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600" data-q="Q1">Q1 (ต.ค.–ธ.ค.)</button>
+          <button type="button" onclick="setQuarterlyFilter('Q2')" class="q-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600" data-q="Q2">Q2 (ม.ค.–มี.ค.)</button>
+          <button type="button" onclick="setQuarterlyFilter('Q3')" class="q-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600" data-q="Q3">Q3 (เม.ย.–มิ.ย.)</button>
+          <button type="button" onclick="setQuarterlyFilter('Q4')" class="q-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600" data-q="Q4">Q4 (ก.ค.–ก.ย.)</button>
+        </div>
+
+        <form onsubmit="handleAddQuarterlyReport(event)" class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 text-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <h3 class="font-bold text-slate-800 text-sm">บันทึกรายงานผลรายไตรมาส</h3>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-2 font-semibold text-pink-700 cursor-pointer">
+                <input id="qr-is-continuation" type="checkbox" class="rounded border-slate-300 text-pink-600 focus:ring-pink-400" />
+                <span>รายงานต่อเนื่องจากไตรมาสก่อน</span>
+              </label>
+              <button type="button" onclick="prefillFromPreviousQuarter()" class="px-3 py-1.5 rounded-lg font-bold text-white shadow-sm hover:opacity-90" style="background-color: #D94E7A;">
+                📋 ดึงข้อมูลไตรมาสก่อนมาเป็นฐาน
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div class="md:col-span-2">
+              <label class="block font-semibold mb-1">โครงการ *</label>
+              <select id="qr-project" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" required></select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">ไตรมาส *</label>
+              <select id="qr-quarter" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                <option value="Q1">Q1 (ต.ค.–ธ.ค. 69)</option>
+                <option value="Q2">Q2 (ม.ค.–มี.ค. 70)</option>
+                <option value="Q3">Q3 (เม.ย.–มิ.ย. 70)</option>
+                <option value="Q4">Q4 (ก.ค.–ก.ย. 70)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">ความสำเร็จสะสม (%)</label>
+              <input id="qr-pct" type="number" min="0" max="100" value="100" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" required />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">สถานะการดำเนินงาน</label>
+              <select id="qr-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                <option value="ดำเนินการเสร็จสิ้น">ดำเนินการเสร็จสิ้น</option>
+                <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+                <option value="ชะลอ/เลื่อนกำหนด">ชะลอ/เลื่อนกำหนด</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">งบที่ใช้จริงเพิ่มในไตรมาสนี้ (บาท)</label>
+              <input id="qr-budget-used" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block font-semibold mb-1">ปัญหา / อุปสรรค และข้อเสนอแนะ</label>
+              <input id="qr-issues" type="text" placeholder="ระบุปัญหาอุปสรรคหรือข้อเสนอแนะ (ถ้ามี)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 space-y-3">
+            <h4 class="font-bold text-slate-800">สรุปผลการดำเนินงานโดยสังเขป</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-semibold mb-1">ใคร (Who)</label>
+                <input id="qr-who" type="text" placeholder="เช่น คณาจารย์หลักสูตรบริหารธุรกิจ" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">ทำอะไร (What)</label>
+                <input id="qr-what" type="text" placeholder="เช่น จัดอบรมเชิงปฏิบัติการ..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">เพื่ออะไร (Why)</label>
+                <input id="qr-why" type="text" placeholder="เช่น เพื่อพัฒนาทักษะผู้ประกอบการ" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">อย่างไร (How)</label>
+                <input id="qr-how" type="text" placeholder="เช่น บรรยายและฝึกปฏิบัติสร้างต้นแบบ" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">เมื่อไหร่ (When)</label>
+                <input id="qr-when" type="text" placeholder="เช่น 15 พ.ย. 2569" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">ที่ไหน (Where)</label>
+                <input id="qr-where" type="text" placeholder="ระบุห้อง/อาคาร หรือโปรแกรมออนไลน์" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+                <p class="text-[10px] text-slate-500 mt-1">* ระบุสถานที่ให้ชัดเจน หรือหากผ่านออนไลน์ ให้ระบุชื่อโปรแกรม/ช่องทาง</p>
+              </div>
+              <div class="md:col-span-2 lg:col-span-3">
+                <label class="block font-semibold mb-1">กลุ่มเป้าหมายและจำนวน (Target Group)</label>
+                <input id="qr-target" type="text" placeholder="เช่น นักศึกษาชั้นปีที่ 3 สาขาการตลาด จำนวน 85 คน (เป้าหมาย 80 คน)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+                <p class="text-[10px] text-slate-500 mt-1">* ระบุกลุ่มเป้าหมายให้ชัดเจน เช่น นักศึกษาชั้นปีใด สาขาใด จำนวนผู้เข้าร่วมจริงเทียบกับแผน</p>
+              </div>
+              <div class="md:col-span-2 lg:col-span-3">
+                <label class="block font-semibold mb-1">ลิงก์คลังหลักฐาน Google Drive / รูปภาพกิจกรรม / ข่าวประชาสัมพันธ์ / กำหนดการ</label>
+                <input id="qr-evidence-url" type="url" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              </div>
+              <div class="md:col-span-2 lg:col-span-3">
+                <label class="block font-semibold mb-1">รายการไฟล์หลักฐานที่แนบ (คั่นด้วยจุลภาค)</label>
+                <input id="qr-evidence-files" type="text" placeholder="เช่น ภาพกิจกรรม.jpg, ภาพข่าวประชาสัมพันธ์.png, กำหนดการ.pdf" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl font-bold text-white shadow-sm hover:opacity-90" style="background: linear-gradient(135deg, #D94E7A, #5C9CE6);">
+              💾 บันทึกรายงานผลรายไตรมาส
+            </button>
+          </div>
+        </form>
+
+        <div id="quarterly-table-container" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: SDU GOAL PLUS+ 2570 ==================== -->
+    <section id="tab-sdu-goal" class="tab-panel space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">7. รายงานตัวชี้วัด SDU GOAL Plus+ 2570</h2>
+          <p class="text-xs text-slate-500">จัดโครงสร้าง 4 กรอบ ตามเอกสารความสอดคล้อง SDU Goal Plus+: 2568–2571 | The Power of SDU</p>
+        </div>
+      </div>
+
+      <!-- กราฟสรุปตัวชี้วัดด้านบน พร้อมตัวเลือกมุมมอง -->
+      <div class="stratos-card p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">กราฟสรุปจำนวนโครงการและความคืบหน้า SDU GOAL Plus+ 2570</h3>
+            <p class="text-xs text-slate-500">เลือกดูภาพรวมทุก Power หรือเจาะจงราย Power แยกตาม Objective / Key Results</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="sdu-power-filter" onchange="renderSDUGoal()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-700">
+              <option value="ALL">ทุก Power (P1–P5 & MGMT)</option>
+              <option value="P1">P1: Student & Alumni</option>
+              <option value="P2">P2: Academic Excellence</option>
+              <option value="P3">P3: Research & Innovation</option>
+              <option value="P4">P4: Community Engagement</option>
+              <option value="P5">P5: Next Learning Ecosystem</option>
+              <option value="MGMT">MGMT: Power of Management</option>
+            </select>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1">
+              <button type="button" id="sdu-mode-power" onclick="setSduChartMode('POWER')" class="px-3 py-1 rounded-lg font-bold bg-white text-slate-800 shadow-sm transition">ตาม Power</button>
+              <button type="button" id="sdu-mode-obj" onclick="setSduChartMode('OBJ')" class="px-3 py-1 rounded-lg font-semibold text-slate-500 transition">แยก Obj.</button>
+              <button type="button" id="sdu-mode-kr" onclick="setSduChartMode('KR')" class="px-3 py-1 rounded-lg font-semibold text-slate-500 transition">แยก KR</button>
+            </div>
+          </div>
+        </div>
+        <div id="sdu-goal-chart" class="space-y-3"></div>
+      </div>
+
+      <div id="sdu-goal-container" class="space-y-5"></div>
+    </section>
+
+    <!-- ==================== TAB 8: QA / SAR REPORT ==================== -->
+    <section id="tab-qa" class="tab-panel space-y-5">
+      <div class="stratos-card p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">8. รายงานการประกันคุณภาพ (SAR  QA)</h2>
+            <p class="text-xs text-slate-500">ดึงผลการดำเนินงานจริงจากเมนูที่ 6 มาสังเคราะห์เป็นร่างคำบรรยาย 3 ย่อหน้ามาตรฐาน SAR พร้อมค่าเป้าหมายปี พ.ศ. 2570</p>
+          </div>
+          <select id="qa-kr-select" onchange="renderQAReport()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold min-w-[260px]"></select>
+        </div>
+        <div id="qa-report-output" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const QUARTERLY_SHEET_ID = "15Ii43w6pJtIHcsf0WX9FvivzTSh9A_g9r5Jtnql_47k";
+    const GANTT_SHEET_ID = "1U5YoPAGwD2Nh1HwIeaWwap8PxkzN_GWVDMQm8VJJPgo";
+    const STORAGE_KEY = "msci_project_goal_plus_2570_v2";
+
+    const SDU_GOAL_KRS = [
+      { code: "P1-KR1.1", power: "P1", label: "ผู้เรียนมีทักษะด้านเทคโนโลยีและภาษาต่างประเทศ", target2570: "ผลการดำเนินงานตามแผนพัฒนาทักษะเทคโนโลยีและภาษาต่างประเทศ ร้อยละ 80 / ผู้เรียนสอบผ่านไม่น้อยกว่าร้อยละ 70" },
+      { code: "P1-KR3.1", power: "P1", label: "ผู้เรียนมีส่วนร่วมในการบริการชุมชนและสังคม", target2570: "ดำเนินการตามแผนฯ ไม่น้อยกว่าร้อยละ 80 และมีนักศึกษาเข้าร่วมกิจกรรมบริการสังคมไม่น้อยกว่าร้อยละ 80" },
+      { code: "P1-KR4.1", power: "P1", label: "ผู้เรียนมีความรู้และทักษะด้านผู้ประกอบการและ/หรือทางเลือกอาชีพ", target2570: "ดำเนินการตามแผนฯ ไม่น้อยกว่าร้อยละ 80 และมีนักศึกษาเข้าร่วมกิจกรรมพัฒนาทักษะผู้ประกอบการไม่น้อยกว่าร้อยละ 80" },
+      { code: "P2-KR2.4", power: "P2", label: "บัณฑิตมีทักษะที่จำเป็นสำหรับการทำงานในตลาดแรงงานแห่งอนาคต", target2570: "สถานประกอบการประเมินความพึงพอใจทักษะนักศึกษาฝึกงาน ไม่น้อยกว่าร้อยละ 80" },
+      { code: "P2-KR4.1", power: "P2", label: "หลักสูตรที่มีผู้เรียนตามเป้าหมายที่มหาวิทยาลัยกำหนด", target2570: "จำนวนหลักสูตรที่มีผู้เรียนตามเป้าหมายที่มหาวิทยาลัยกำหนด ไม่น้อยกว่าร้อยละ 60" },
+      { code: "P3-KR1.1", power: "P3", label: "การวิจัยและพัฒนาที่ช่วยเหลือและยกระดับเศรษฐกิจชุมชน", target2570: "มีโครงการที่ยกระดับคุณภาพชีวิตของชุมชนในพื้นที่ให้บริการ จำนวน 18 ชุมชน" },
+      { code: "P4-KR2.2", power: "P4", label: "องค์ความรู้ เทคโนโลยี และนวัตกรรมพัฒนาคุณภาพชีวิตประชาชน", target2570: "ชุมชนเป้าหมายได้รับการยกระดับคุณภาพชีวิตและเพิ่มรายได้ จำนวน 18 ชุมชน" },
+      { code: "P5-KR3.1", power: "P5", label: "ความร่วมมือ เครือข่ายแลกเปลี่ยนเรียนรู้ทั้งภายในและภายนอก", target2570: "หลักสูตรมี MOU ตามแผนฯ ไม่น้อยกว่าร้อยละ 100 และมีกิจกรรมร่วมกันไม่น้อยกว่า 1 เครือข่ายต่อ 1 หน่วยงาน" },
+      { code: "MGMT-QA", power: "MGMT", label: "SDU QA: มาตรฐานการศึกษาได้รับการยอมรับ", target2570: "ผลการประเมินคุณภาพการศึกษาภายในระบบ SDU QA อยู่ในระดับดีมาก" },
+      { code: "MGMT-SDG", power: "MGMT", label: "SDGs: มหาวิทยาลัยแห่งความยั่งยืน", target2570: "ผลการจัดอันดับ THE Impact Rankings ได้คะแนนในภาพรวมสูงขึ้น" },
+      { code: "MGMT-ITA", power: "MGMT", label: "ITA: คุณธรรมและความโปร่งใสในการดำเนินงาน", target2570: "ผลการประเมิน ITA ปี 2570 ได้คะแนนสูงขึ้น" },
+      { code: "MGMT-HAPPY", power: "MGMT", label: "HAPPY SDU: บุคลากรมีความสุขและความผูกพัน", target2570: "ดัชนีความสุขกลุ่มบุคลากรไม่น้อยกว่าร้อยละ 80 และอัตราการคงอยู่ไม่น้อยกว่าร้อยละ 95" }
+    ];
+
+    const DEFAULT_STATE = {
+      projects: [
+        { code: "1-01", title: "M-Sci United 2027: Academic Expo and Digital Showcase", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "1-02", title: "M-Sci United 2027: Academic Expo and Digital Showcase", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-03", title: "พัฒนาทักษะการเป็นผู้ประกอบการธุรกิจดำน้ำสู่การท่องเที่ยวอย่างรับผิดชอบและความปลอดภัยทางน้ำ", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR4.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-04", title: "พัฒนาแพลตฟอร์มฐานข้อมูลศิษย์เก่าอัจฉริยะ (Smart Alumni Data Platform)", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-05", title: "Cyber Security Awareness ในงานเลขานุการทางการแพทย์", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-06", title: "Human Touch in the AI Era ศิลปะแห่งจิตบริการที่ปัญญาประดิษฐ์", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-07", title: "บริการวิชาการให้ความรู้แก่นักศึกษารู้เท่าทันอนามัยเจริญพันธุ์และเพศสัมพันธ์", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR3.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-08", title: "MANAGEMENT WITH HEART : พัฒนาศักยภาพนักจัดการมืออาชีพสู่ความพร้อมในการทำงานในอนาคต", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "1-10", title: "โครงการพัฒนาศักยภาพนักศึกษาสู่การเป็นนักสื่อสารสร้างสรรค์ในยุคดิจิทัล", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-11", title: "โครงการพัฒนาและส่งเสริมสมรรถนะนักศึกษาและคณาจารย์ หลักสูตรบริหารธุรกิจบัณฑิต สาขาวิชาธุรกิจสร้างสรรค์และเทคโนโลยีดิจิทัล", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-12", title: "โครงการพัฒนาศักยภาพนักศึกษานิเทศศาสตร์นวัตกรรมสู่วิชาชีพนิเทศศาสตร์", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-13", title: "พัฒนาศักยภาพทักษะอนาคตและเทคโนโลยีดิจิทัลสำหรับนักศึกษาหลักสูตรบริหารธุรกิจเพื่อการเรียนรู้ตลอดชีวิต", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-14", title: "โครงการเสริมสร้างสมรรถนะวิชาชีพบริหารธุรกิจเพื่อความเป็นผู้ประกอบการ นวัตกรรม และความคิดสร้างสรรค์ผ่านการเรียนรู้จากผู้เชี่ยวชาญและศิษย์เก่า เพื่อพัฒนาการเรียนการสอน", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR4.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-15", title: "โครงการส่งเสริมเครือข่ายการเรียนรู้เพื่อการทำงานร่วมกันด้านบริหารธุรกิจระหว่างผู้เรียน บัณฑิต และผู้ประกอบการ", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR4.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-16", title: "อบรมการใช้โปรแกรมสำเร็จรูปทางการบัญชี (Express) และการใช้ปัญญาประดิษฐ์ (AI) สำหรับผู้ประกอบวิชาชีพบัญชี", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-17", title: "พัฒนาคุณลักษณะของผู้เรียนให้มีความรับผิดชอบต่อสังคม “Smart & Responsible Personal Brand: สร้างแบรนด์บุคคลอย่างรับผิดชอบต่อสังคมในยุคปัญญาประดิษฐ์”", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR3.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-18", title: "การพัฒนาคุณลักษณะบัณฑิตที่พึงประสงค์และส่งเสริมศักยภาพนักศึกษาคณะวิทยาการจัดการ", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR3.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "01-19", title: "โครงการ Blue Carbon to Business: เรียนรู้ป่าชายเลน สู่แนวคิดธุรกิจที่ยั่งยืน", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P1-KR4.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "2-01", title: "M-Sci United 2027: Academic Expo and Digital Showcase", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P2-KR2.4", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "2-02", title: "M-Sci United 2027: Academic Expo and Digital Showcase", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P2-KR2.4", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "2-04", title: "พัฒนาทักษะการเขียนข่าวและการผลิตภาพข่าวเพื่อการสื่อสารองค์กรและสร้างภาพลักษณ์คณะ", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P2-KR2.4", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "2-05", title: "จิตอาสา อนุรักษ์ประเพณีไทย", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P2-KR2.4", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "2-07", title: "ถังหมักรักษ์โลก", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P2-KR2.4", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "2-08", title: "การยกระดับสมรรถนะภาษาอังกฤษของบุคลากรสายวิชาการสู่ความเป็นสากล", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P2-KR2.4", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "2-09", title: "การศึกษาดูงานเรียนรู้ข้ามศาสตร์ สู่การพัฒนาที่ยั่งยืน", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P2-KR2.4", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "2-10", title: "การพัฒนาบุคลิกภาพเลขานุการทางการแพทย์อย่างมืออาชีพ", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P2-KR2.4", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "2-11", title: "Technical English Term for Medical Secretary", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P2-KR2.4", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "2-12", title: "โครงการพัฒนาศักยภาพนักศึกษาและคณาจารย์ด้านการวิจัยและงานสร้างสรรค์ เพื่อการเผยแพร่ในเวทีประชุมวิชาการ", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P2-KR2.4", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "2-13", title: "โครงการส่งเสริมศักยภาพนักศึกษาสู่เวทีการแข่งขันและการประกวด", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P2-KR2.4", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "2-14", title: "พัฒนาศักยภาพนักศึกษา SDU TEAM เพื่อเข้าร่วมการแข่งขัน To be Number One Thailand Dancercise 2027", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P2-KR2.4", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "2-15", title: "โครงการพัฒนาหลักสูตรบริหารธุรกิจบัณฑิต สาขาวิชาผู้ประกอบการธุรกิจสุขภาพ (หลักสูตรใหม่ พ.ศ. 2570)", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P2-KR4.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "3-01", title: "โครงการส่งเสริมความร่วมมือวิชาการและยกระดับศักยภาพงานวิจัยสู่ระดับสากล", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P3-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "3-02", title: "International Forum on an Interdisciplinary Approach to Management Sciences", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P3-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "3-03", title: "MSCI Global Welcome", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P3-KR1.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "4-01", title: "พัฒนาองค์ความรู้ด้านการสร้างแบรนด์เพื่อยกระดับธุรกิจชุมชน จังหวัดสุพรรณบุรี", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P4-KR2.2", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "5-01", title: "โครงการเสริมสร้างสมรรถนะนักศึกษาผ่านการเรียนรู้จากสถานประกอบการ", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P5-KR3.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] },
+        { code: "5-02", title: "พัฒนาศักยภาพบัณฑิตการตลาดและการสร้างแบรนด์บุคคล", lead: "-", unit: "คณะวิทยาการจัดการ", memoNo: "-", budget: 0, yymm: "ปีงบประมาณ 2570", krCode: "P5-KR3.1", approvalStatus: "ยังไม่ดำเนินการ", activities: [] }
+      ],
+      disbursements: [],
+      quarterlyReports: [],
+      ganttSheetProjects: []
+    };
+
+    let appState = loadState();
+    let currentQuarterlyFilter = "ALL";
+    let currentDisbFilter = "ALL";
+    let currentSduChartMode = "POWER";
+
+    function setSduChartMode(mode) {
+      currentSduChartMode = mode;
+      const map = { POWER: "sdu-mode-power", OBJ: "sdu-mode-obj", KR: "sdu-mode-kr" };
+      Object.keys(map).forEach(k => {
+        const el = document.getElementById(map[k]);
+        if (!el) return;
+        if (k === mode) {
+          el.className = "px-3 py-1 rounded-lg font-bold bg-white text-slate-800 shadow-sm transition";
+        } else {
+          el.className = "px-3 py-1 rounded-lg font-semibold text-slate-500 transition";
+        }
+      });
+      renderSDUGoal();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function resetDemoData() {
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+      showToast("รีเซ็ตข้อมูลตัวอย่างเรียบร้อยแล้ว");
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3500);
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".sidebar-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) {
+        btnEl.classList.add("active");
+      } else {
+        const matchBtn = document.querySelector(`.sidebar-btn[data-tab="${tabId}"]`);
+        if (matchBtn) matchBtn.classList.add("active");
+      }
+
+      if (window.innerWidth < 1024) {
+        document.getElementById("app-sidebar").classList.add("hidden");
+      }
+      renderAll();
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById("app-sidebar");
+      sb.classList.toggle("hidden");
+      sb.classList.toggle("flex");
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    async function syncGanttFromGoogleSheet() {
+      const url = `https://docs.google.com/spreadsheets/d/${GANTT_SHEET_ID}/export?format=csv&gid=0`;
+      showToast("กำลังดึงรายชื่อโครงการสำหรับ Gantt จาก Google Sheets...");
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) {
+          showToast("ไม่พบข้อมูลโครงการใน Google Sheets");
+          return;
+        }
+        const headers = parseCsvLine(lines[0]).map(h => h.replace(/^\uFEFF/, ""));
+        const imported = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          if (cols.every(c => !c)) continue;
+          const rowObj = {};
+          headers.forEach((h, idx) => { rowObj[h] = cols[idx] || ""; });
+          const title = rowObj["ชื่อโครงการ"] || rowObj.title || rowObj["โครงการ"] || cols[1] || cols[0] || "";
+          if (!title) continue;
+          const code = rowObj["รหัสโครงการ"] || rowObj["รหัส"] || rowObj.code || `G-${String(i).padStart(2, '0')}`;
+          const budget = Number(String(rowObj["งบประมาณ"] || rowObj.budget || 0).replace(/,/g, "")) || 0;
+          const lead = rowObj["ผู้รับผิดชอบ"] || rowObj.lead || "-";
+          const unit = rowObj["หน่วยงาน"] || rowObj["หลักสูตร"] || rowObj.unit || "คณะวิทยาการจัดการ";
+          const krCode = rowObj["KR"] || rowObj["ตัวชี้วัด"] || rowObj.krCode || "P1-KR1.1";
+          const status = rowObj["สถานะ"] || rowObj.approvalStatus || "ยังไม่ดำเนินการ";
+          const yymm = rowObj["ระยะเวลา"] || rowObj["ช่วงเวลา"] || rowObj.yymm || "";
+          imported.push({ code, title, lead, unit, budget, krCode, approvalStatus: status, yymm });
+        }
+        if (imported.length === 0) {
+          showToast("ไม่พบแถวชื่อโครงการที่นำเข้าได้");
+          return;
+        }
+        appState.ganttSheetProjects = imported;
+        saveState();
+        renderDashboardGantt();
+        showToast(`ดึงรายชื่อโครงการเข้าแผนภูมิ Gantt สำเร็จ ${imported.length} รายการ`);
+      } catch (err) {
+        showToast("ดึงข้อมูลไม่สำเร็จ (โปรดตั้งค่าสิทธิ์แชร์ไฟล์ Google Sheets เป็น 'ทุกคนที่มีลิงก์ดูได้')");
+      }
+    }
+
+    async function syncQuarterlyFromGoogleSheet() {
+      const url = `https://docs.google.com/spreadsheets/d/${QUARTERLY_SHEET_ID}/export?format=csv&gid=0`;
+      showToast("กำลังดึงรายงานผลรายไตรมาสจาก Google Sheets...");
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) {
+          showToast("ไม่พบข้อมูลรายงานใน Google Sheets");
+          return;
+        }
+        const headers = parseCsvLine(lines[0]).map(h => h.replace(/^\uFEFF/, ""));
+        const imported = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          if (cols.every(c => !c)) continue;
+          const row = {};
+          headers.forEach((h, idx) => { row[h] = cols[idx] || ""; });
+          const projectCode = row["รหัสโครงการ"] || row.projectCode || cols[1] || "";
+          if (!projectCode) continue;
+          imported.push({
+            id: `GS-${i}`,
+            quarter: row["ไตรมาส"] || row.quarter || "Q1",
+            projectCode,
+            isContinuation: String(row["ต่อเนื่อง"] || row.isContinuation || "").toLowerCase() === "true" || row["ต่อเนื่อง"] === "ใช่",
+            achievementPct: Number(String(row["ความสำเร็จ%"] || row.achievementPct || 0).replace(/%/g, "")) || 0,
+            status: row["สถานะ"] || row.status || "กำลังดำเนินการ",
+            budgetUsed: Number(String(row["งบที่ใช้จริง"] || row.budgetUsed || 0).replace(/,/g, "")) || 0,
+            issues: row["ปัญหา/อุปสรรค"] || row.issues || "",
+            who: row["ใคร"] || row.who || "",
+            what: row["ทำอะไร"] || row.what || "",
+            why: row["เพื่ออะไร"] || row.why || "",
+            how: row["อย่างไร"] || row.how || "",
+            when: row["เมื่อไหร่"] || row.when || "",
+            where: row["ที่ไหน"] || row.where || "",
+            targetGroup: row["กลุ่มเป้าหมาย"] || row.targetGroup || "",
+            evidenceUrl: row["ลิงก์หลักฐาน"] || row.evidenceUrl || "",
+            evidenceFiles: row["ไฟล์หลักฐาน"] || row.evidenceFiles || ""
+          });
+        }
+        if (imported.length === 0) {
+          showToast("ไม่พบแถวรายงานผลที่นำเข้าได้");
+          return;
+        }
+        appState.quarterlyReports = imported;
+        saveState();
+        renderQuarterly();
+        renderDashboardGantt();
+        renderQAReport();
+        showToast(`ดึงรายงานผลรายไตรมาสสำเร็จ ${imported.length} รายการ`);
+      } catch (err) {
+        showToast("ดึงข้อมูลไม่สำเร็จ (โปรดตั้งค่าสิทธิ์แชร์ไฟล์ Google Sheets เป็น 'ทุกคนที่มีลิงก์ดูได้')");
+      }
+    }
+
+    function exportQuarterlyCSV() {
+      const headers = ["ไตรมาส","รหัสโครงการ","ต่อเนื่อง","ความสำเร็จ%","สถานะ","งบที่ใช้จริง","ใคร","ทำอะไร","เพื่ออะไร","อย่างไร","เมื่อไหร่","ที่ไหน","กลุ่มเป้าหมาย","ปัญหา/อุปสรรค","ลิงก์หลักฐาน","ไฟล์หลักฐาน"];
+      const rows = appState.quarterlyReports.map(r => [
+        r.quarter, r.projectCode, r.isContinuation ? "ใช่" : "ไม่", r.achievementPct, r.status, r.budgetUsed,
+        r.who, r.what, r.why, r.how, r.when, r.where, r.targetGroup, r.issues, r.evidenceUrl, r.evidenceFiles
+      ].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "M-Sci_Quarterly_Reports_2570.csv";
+      link.click();
+      showToast("ส่งออกไฟล์ CSV เรียบร้อยแล้ว");
+    }
+
+    function renderDashboard() {
+      const totalBudget = appState.projects.reduce((s, p) => s + (Number(p.budget) || 0), 0);
+      const approvedBudget = appState.projects.filter(p => p.approvalStatus === "ได้รับอนุมัติ").reduce((s, p) => s + (Number(p.budget) || 0), 0);
+      const disbursedBudget = appState.disbursements.reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const remainingBudget = Math.max(totalBudget - disbursedBudget, 0);
+
+      const kpiEl = document.getElementById("dashboard-kpi-cards");
+      if (kpiEl) {
+        const cards = [
+          { label: "งบประมาณตามแผนรวม", val: totalBudget.toLocaleString(), sub: `${appState.projects.length} โครงการ`, color: "#1E293B" },
+          { label: "งบที่ได้รับอนุมัติแล้ว", val: approvedBudget.toLocaleString(), sub: `${totalBudget ? Math.round((approvedBudget / totalBudget) * 100) : 0}% ของงบรวม`, color: "#5C9CE6" },
+          { label: "เบิกจ่ายจริงสะสม", val: disbursedBudget.toLocaleString(), sub: `${totalBudget ? Math.round((disbursedBudget / totalBudget) * 100) : 0}% ของงบรวม`, color: "#D94E7A" },
+          { label: "งบประมาณคงเหลือ", val: remainingBudget.toLocaleString(), sub: "พร้อมดำเนินการต่อ", color: "#10B981" }
+        ];
+        kpiEl.innerHTML = cards.map(c => `
+          <div class="stratos-card p-5">
+            <div class="text-xs font-semibold text-slate-500">${c.label}</div>
+            <div class="text-2xl font-bold mt-1" style="color: ${c.color};">${c.val} <span class="text-xs font-normal text-slate-400">บาท</span></div>
+            <div class="text-[11px] text-slate-400 mt-1">${c.sub}</div>
+          </div>
+        `).join("");
+      }
+
+      const statusCounts = {
+        approved: appState.projects.filter(p => p.approvalStatus === "ได้รับอนุมัติ").length,
+        pending: appState.projects.filter(p => p.approvalStatus === "อยู่ระหว่างขออนุมัติ").length,
+        notStarted: appState.projects.filter(p => p.approvalStatus === "ยังไม่ดำเนินการ").length
+      };
+      const total = Math.max(appState.projects.length, 1);
+      const p1 = (statusCounts.approved / total) * 100;
+      const p2 = (statusCounts.pending / total) * 100;
+      const statusEl = document.getElementById("dashboard-status-chart");
+      if (statusEl) {
+        statusEl.innerHTML = `
+          <div class="relative w-36 h-36 rounded-full shrink-0" style="background: conic-gradient(#5C9CE6 0% ${p1}%, #D94E7A ${p1}% ${p1 + p2}%, #E2E8F0 ${p1 + p2}% 100%);">
+            <div class="absolute inset-4 bg-white rounded-full flex flex-col items-center justify-center shadow-inner">
+              <div class="text-xl font-bold text-slate-800">${appState.projects.length}</div>
+              <div class="text-[10px] text-slate-400">โครงการรวม</div>
+            </div>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:#5C9CE6;"></span><span>ได้รับอนุมัติ</span><span class="font-bold ml-auto pl-3">${statusCounts.approved}</span></div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:#D94E7A;"></span><span>อยู่ระหว่างขออนุมัติ</span><span class="font-bold ml-auto pl-3">${statusCounts.pending}</span></div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-200"></span><span>ยังไม่ดำเนินการ</span><span class="font-bold ml-auto pl-3">${statusCounts.notStarted}</span></div>
+          </div>
+        `;
+      }
+
+      const powerDefs = [
+        { key: "P1", label: "P1: Student & Alumni" },
+        { key: "P2", label: "P2: Academic Excellence" },
+        { key: "P3", label: "P3: Research & Innovation" },
+        { key: "P4", label: "P4: Community Engagement" },
+        { key: "P5", label: "P5: Next Learning Ecosystem" },
+        { key: "MGMT", label: "Mgmt: QA / SDGs / ITA / HAPPY" }
+      ];
+      const powerEl = document.getElementById("dashboard-power-chart");
+      if (powerEl) {
+        const maxCount = Math.max(...powerDefs.map(d => appState.projects.filter(p => (p.krCode || "").startsWith(d.key)).length), 1);
+        powerEl.innerHTML = powerDefs.map(d => {
+          const count = appState.projects.filter(p => (p.krCode || "").startsWith(d.key)).length;
+          const approved = appState.projects.filter(p => (p.krCode || "").startsWith(d.key) && p.approvalStatus === "ได้รับอนุมัติ").length;
+          const pct = Math.round((count / maxCount) * 100);
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px]">
+                <span class="font-semibold text-slate-700">${d.label}</span>
+                <span class="text-slate-500">อนุมัติ ${approved} / ${count} โครงการ</span>
+              </div>
+              <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex">
+                <div class="h-full transition-all duration-500" style="width:${pct}%; background: linear-gradient(90deg, #5C9CE6, #D94E7A);"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      renderDashboardGantt();
+    }
+
+    function renderDashboardGantt() {
+      const container = document.getElementById("dashboard-gantt-chart");
+      if (!container) return;
+
+      const sourceProjects = (appState.ganttSheetProjects && appState.ganttSheetProjects.length > 0)
+        ? appState.ganttSheetProjects
+        : appState.projects;
+
+      const months = ["ต.ค. 69", "พ.ย. 69", "ธ.ค. 69", "ม.ค. 70", "ก.พ. 70", "มี.ค. 70", "เม.ย. 70", "พ.ค. 70", "มิ.ย. 70", "ก.ค. 70", "ส.ค. 70", "ก.ย. 70"];
+      const currentMonthIdx = 2;
+
+      const groups = {};
+      sourceProjects.forEach(p => {
+        const kr = p.krCode || "P1-KR1.1";
+        let powerKey = "P1";
+        if (kr.startsWith("P2")) powerKey = "P2";
+        else if (kr.startsWith("P3")) powerKey = "P3";
+        else if (kr.startsWith("P4")) powerKey = "P4";
+        else if (kr.startsWith("P5")) powerKey = "P5";
+        else if (kr.startsWith("MGMT") || kr.startsWith("SDU") || kr.startsWith("ITA") || kr.startsWith("HAPPY")) powerKey = "MGMT";
+        if (!groups[powerKey]) groups[powerKey] = [];
+        groups[powerKey].push(p);
+      });
+
+      const powerLabels = {
+        P1: "Power 1: Student & Alumni (Ready to Work)",
+        P2: "Power 2: Academic Excellence",
+        P3: "Power 3: Research & Innovation",
+        P4: "Power 4: Community Engagement",
+        P5: "Power 5: Next Learning Ecosystem (OWL)",
+        MGMT: "Power of Management (QA / SDGs / ITA / HAPPY)"
+      };
+
+      const monthColsHtml = months.map((m, idx) =>
+        `<div class="text-center text-[10px] font-semibold py-1.5 border-l border-gray-100 ${idx === currentMonthIdx ? 'bg-pink-50 text-pink-700' : 'text-gray-500'}">${m}</div>`
+      ).join("");
+
+      let rowsHtml = "";
+      Object.keys(groups).sort().forEach(key => {
+        const items = groups[key];
+        const totalBudget = items.reduce((sum, item) => sum + (Number(item.budget) || 0), 0);
+        rowsHtml += `
+          <div class="grid grid-cols-12 items-center bg-slate-50 border-t border-b border-gray-200 px-3 py-1.5 text-[11px] font-bold text-slate-700">
+            <div class="col-span-4 truncate">${powerLabels[key] || key}</div>
+            <div class="col-span-8 text-right text-[10px] font-normal text-slate-500">${items.length} โครงการ • งบประมาณ ${totalBudget.toLocaleString()} บาท</div>
+          </div>
+        `;
+
+        items.forEach((p, idx) => {
+          const matched = (appState.quarterlyReports || []).filter(r => r.projectCode === p.code);
+          let pct = matched.length > 0 ? Math.max(...matched.map(r => Number(r.achievementPct) || 0)) : 0;
+          if (pct === 0 && p.approvalStatus === "ได้รับอนุมัติ") pct = 40;
+
+          let startIdx = idx % 4;
+          let span = 4;
+          if (pct === 100) { startIdx = 0; span = 3; }
+
+          const leftPct = (startIdx / 12) * 100;
+          const widthPct = Math.max((span / 12) * 100, 12);
+          const todayLinePct = ((currentMonthIdx + 0.5) / 12) * 100;
+
+          let barColor = "#D94E7A";
+          let barBg = "rgba(217, 78, 122, 0.18)";
+          let dotColor = "#D94E7A";
+          if (p.approvalStatus === "ได้รับอนุมัติ" || pct >= 100) {
+            barColor = "#5C9CE6";
+            barBg = "rgba(92, 156, 230, 0.2)";
+            dotColor = "#5C9CE6";
+          } else if (p.approvalStatus === "ยังไม่ดำเนินการ") {
+            barColor = "#9CA3AF";
+            barBg = "#F3F4F6";
+            dotColor = "#9CA3AF";
+          }
+
+          const tooltipText = `${p.code || ''} ${p.title} | ผู้รับผิดชอบ: ${p.lead || '-'} | งบ: ${(Number(p.budget) || 0).toLocaleString()} บาท | คืบหน้า: ${pct}% (${p.approvalStatus || '-'})`;
+
+          rowsHtml += `
+            <div class="grid grid-cols-12 items-center border-b border-gray-100 hover:bg-slate-50/70 transition text-xs">
+              <div class="col-span-4 px-3 py-2.5 flex items-start gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full mt-1 shrink-0" style="background-color: ${dotColor};"></span>
+                <div class="min-w-0">
+                  <div class="font-medium text-slate-800 truncate" title="${p.title}">${p.code ? `<span class="text-[10px] font-bold text-slate-500 mr-1">${p.code}</span>` : ''}${p.title}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${p.lead || '-'} • ${(Number(p.budget) || 0).toLocaleString()} บาท</div>
+                </div>
+              </div>
+              <div class="col-span-8 relative h-11 flex items-center">
+                <div class="absolute inset-0 grid grid-cols-12 pointer-events-none">
+                  ${months.map(() => `<div class="border-l border-gray-100 h-full"></div>`).join("")}
+                </div>
+                <div class="absolute top-0 bottom-0 w-0.5 bg-red-500/80 z-10 pointer-events-none" style="left: ${todayLinePct}%;"></div>
+                <div class="relative h-6 rounded-md overflow-hidden cursor-pointer shadow-sm z-20"
+                     style="left: ${leftPct}%; width: ${widthPct}%; background-color: ${barBg}; border: 1px solid ${barColor};"
+                     title="${tooltipText}">
+                  <div class="h-full transition-all duration-300" style="width: ${Math.min(Math.max(pct, 8), 100)}%; background-color: ${barColor};"></div>
+                  <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold ${pct >= 50 ? 'text-white' : 'text-slate-700'} drop-shadow-sm">${pct}%</span>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      });
+
+      container.innerHTML = `
+        <div class="min-w-[780px] border border-gray-200 rounded-xl overflow-hidden bg-white">
+          <div class="grid grid-cols-12 items-center bg-white border-b border-gray-200">
+            <div class="col-span-4 px-3 py-2 text-xs font-bold text-slate-700">โครงการ (${sourceProjects.length})</div>
+            <div class="col-span-8 grid grid-cols-12">${monthColsHtml}</div>
+          </div>
+          ${rowsHtml || '<div class="p-6 text-center text-xs text-gray-400">ยังไม่มีข้อมูลโครงการสำหรับแสดงแผนภูมิ Gantt</div>'}
+        </div>
+      `;
+    }
+
+    function populateProjectSelects() {
+      const krSelect = document.getElementById("new-proj-kr");
+      if (krSelect) {
+        krSelect.innerHTML = SDU_GOAL_KRS.map(k => `<option value="${k.code}">${k.code} - ${k.label}</option>`).join("");
+      }
+      const projOpts = appState.projects.map(p => `<option value="${p.code}">${p.code} — ${p.title}</option>`).join("");
+      ["disb-project", "qr-project"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = projOpts;
+      });
+      const qaSelect = document.getElementById("qa-kr-select");
+      if (qaSelect) {
+        const current = qaSelect.value;
+        qaSelect.innerHTML = SDU_GOAL_KRS.map(k => `<option value="${k.code}">${k.code} • ${k.label}</option>`).join("");
+        if (current) qaSelect.value = current;
+      }
+    }
+
+    function handleAddProject(e) {
+      e.preventDefault();
+      const newProj = {
+        code: document.getElementById("new-proj-code").value.trim(),
+        title: document.getElementById("new-proj-title").value.trim(),
+        lead: document.getElementById("new-proj-lead").value.trim(),
+        unit: document.getElementById("new-proj-unit").value.trim() || "คณะวิทยาการจัดการ",
+        budget: Number(document.getElementById("new-proj-budget").value) || 0,
+        yymm: document.getElementById("new-proj-yymm").value.trim() || "ปีงบประมาณ 2570",
+        krCode: document.getElementById("new-proj-kr").value,
+        memoNo: document.getElementById("new-proj-memo").value.trim() || "-",
+        approvalStatus: "อยู่ระหว่างขออนุมัติ",
+        activities: []
+      };
+      appState.projects.push(newProj);
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast(`เพิ่มโครงการ ${newProj.code} เรียบร้อยแล้ว`);
+    }
+
+    function renderReviewTable() {
+      const container = document.getElementById("review-table-container");
+      if (!container) return;
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse min-w-[920px] text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-y border-slate-200 text-slate-600">
+              <th class="py-3 px-3">รหัส</th>
+              <th class="py-3 px-3">ชื่อโครงการ</th>
+              <th class="py-3 px-3 text-right">งบประมาณ</th>
+              <th class="py-3 px-3">เลขบันทึกข้อความ</th>
+              <th class="py-3 px-3">วันที่ขออนุมัติ</th>
+              <th class="py-3 px-3">วันที่ได้รับอนุมัติ</th>
+              <th class="py-3 px-3">สถานะการอนุมัติ</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${appState.projects.map((p, idx) => `
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2.5 px-3 font-bold">${p.code}</td>
+                <td class="py-2.5 px-3 max-w-[260px]">${p.title}</td>
+                <td class="py-2.5 px-3 text-right whitespace-nowrap">${(Number(p.budget) || 0).toLocaleString()}</td>
+                <td class="py-2.5 px-3">
+                  <input type="text" value="${p.memoNo || '-'}" onchange="updateProjectField(${idx}, 'memoNo', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 text-xs w-32" />
+                </td>
+                <td class="py-2.5 px-3">
+                  <input type="date" value="${p.requestDate || ''}" onchange="updateProjectField(${idx}, 'requestDate', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 text-xs bg-white" />
+                </td>
+                <td class="py-2.5 px-3">
+                  <input type="date" value="${p.approvedDate || ''}" onchange="updateProjectField(${idx}, 'approvedDate', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 text-xs bg-white" />
+                </td>
+                <td class="py-2.5 px-3">
+                  <select onchange="updateProjectField(${idx}, 'approvalStatus', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold">
+                    <option value="อยู่ระหว่างขออนุมัติ" ${p.approvalStatus === 'อยู่ระหว่างขออนุมัติ' ? 'selected' : ''}>อยู่ระหว่างขออนุมัติ</option>
+                    <option value="ได้รับอนุมัติ" ${p.approvalStatus === 'ได้รับอนุมัติ' ? 'selected' : ''}>ได้รับอนุมัติ</option>
+                    <option value="ยังไม่ดำเนินการ" ${p.approvalStatus === 'ยังไม่ดำเนินการ' ? 'selected' : ''}>ยังไม่ดำเนินการ</option>
+                  </select>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function updateProjectField(idx, field, val) {
+      const p = appState.projects[idx];
+      p[field] = val;
+      if (field === 'requestDate' || field === 'approvedDate') {
+        if (p.approvedDate) p.approvalStatus = 'ได้รับอนุมัติ';
+        else if (p.requestDate) p.approvalStatus = 'อยู่ระหว่างขออนุมัติ';
+        else p.approvalStatus = 'ยังไม่ดำเนินการ';
+      }
+      saveState();
+      renderReviewTable();
+      renderDashboard();
+      renderProjects();
+      showToast("อัปเดตข้อมูลและปรับสถานะโครงการเรียบร้อยแล้ว");
+    }
+
+    // ==================== TAB 4: FACULTY PROJECTS TABLE (WITH SUB-ACTIVITIES) ====================
+    function renderProjects() {
+      const tbody = document.getElementById("projects-table-body");
+      if (!tbody) return;
+      const q = (document.getElementById("search-project-input")?.value || "").toLowerCase();
+      const filtered = appState.projects.filter(p => {
+        const subText = (p.activities || []).map(a => a.title || a.name || "").join(" ");
+        return `${p.code} ${p.title} ${p.lead} ${p.unit} ${p.memoNo} ${subText}`.toLowerCase().includes(q);
+      });
+
+      tbody.innerHTML = filtered.map(p => {
+        const disbursed = appState.disbursements.filter(d => d.projectCode === p.code).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+        const disbPct = p.budget > 0 ? Math.round((disbursed / p.budget) * 100) : 0;
+        const matchedQR = appState.quarterlyReports.filter(r => r.projectCode === p.code);
+        const progressPct = matchedQR.length > 0 ? Math.max(...matchedQR.map(r => Number(r.achievementPct) || 0)) : (p.approvalStatus === "ได้รับอนุมัติ" ? 40 : 0);
+
+        let badgeStyle = "background:#FCE7F3; color:#BE185D;";
+        if (p.approvalStatus === "ได้รับอนุมัติ") badgeStyle = "background:#E0F2FE; color:#0369A1;";
+        else if (p.approvalStatus === "ยังไม่ดำเนินการ") badgeStyle = "background:#F1F5F9; color:#64748B;";
+
+        const subActivities = p.activities || [];
+        const subActivitiesHtml = subActivities.length > 0 ? `
+          <div class="mt-2 pl-3 border-l-2 border-blue-200 space-y-1">
+            ${subActivities.map((act, i) => `
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 bg-slate-50 px-2.5 py-1 rounded-lg">
+                <span><span class="font-semibold text-blue-600">กิจกรรม ${i + 1}:</span> ${act.title || act.name || "-"}</span>
+                <span class="text-[10px] text-slate-500">${act.budget ? `${Number(act.budget).toLocaleString()} บาท` : ""} ${act.status ? `• ${act.status}` : ""}</span>
+              </div>
+            `).join("")}
+          </div>
+        ` : "";
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition align-top">
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-800"><span class="text-[10px] font-bold text-slate-400 mr-1.5">${p.code}</span>${p.title}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${p.lead || '-'} • ${p.unit || 'คณะวิทยาการจัดการ'} • เลขบันทึก: ${p.memoNo || '-'}</div>
+              ${subActivitiesHtml}
+            </td>
+            <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${p.yymm || 'ปีงบประมาณ 2570'}</td>
+            <td class="py-3 px-3 text-right font-semibold text-slate-800 whitespace-nowrap">${(Number(p.budget) || 0).toLocaleString()} บาท</td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <div class="font-semibold text-slate-800">${disbursed.toLocaleString()} บาท</div>
+              <div class="text-[10px] text-slate-400">${disbPct}%</div>
+            </td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <div class="font-bold text-slate-800">${progressPct}%</div>
+            </td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <span class="badge-pill" style="${badgeStyle}">${p.approvalStatus}</span>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6" class="py-8 text-center text-slate-400">ไม่พบข้อมูลโครงการที่ค้นหา</td></tr>`;
+    }
+
+    // ==================== TAB 5: DISBURSEMENTS ====================
+    function setDisbFilter(type) {
+      currentDisbFilter = type;
+      document.querySelectorAll(".disb-filter-btn").forEach(btn => {
+        if (btn.dataset.type === type) {
+          btn.classList.add("bg-slate-800", "text-white");
+          btn.classList.remove("bg-slate-100", "text-slate-600");
+        } else {
+          btn.classList.remove("bg-slate-800", "text-white");
+          btn.classList.add("bg-slate-100", "text-slate-600");
+        }
+      });
+      renderDisbursements();
+    }
+
+    function handleAddDisbursement(e) {
+      e.preventDefault();
+      const item = {
+        id: "D-" + Date.now(),
+        projectCode: document.getElementById("disb-project").value,
+        type: document.getElementById("disb-type").value,
+        status: document.getElementById("disb-status").value,
+        activity: document.getElementById("disb-activity").value.trim(),
+        formCode: document.getElementById("disb-form").value.trim(),
+        amount: Number(document.getElementById("disb-amount").value) || 0,
+        date: new Date().toLocaleDateString("th-TH")
+      };
+      appState.disbursements.unshift(item);
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast("บันทึกรายการเบิกจ่าย/พัสดุเรียบร้อยแล้ว");
+    }
+
+    function deleteDisbursement(id) {
+      appState.disbursements = appState.disbursements.filter(d => d.id !== id);
+      saveState();
+      renderAll();
+      showToast("ลบรายการเรียบร้อยแล้ว");
+    }
+
+    function renderDisbursements() {
+      const approvedBudget = appState.projects.filter(p => p.approvalStatus === "ได้รับอนุมัติ").reduce((s, p) => s + (Number(p.budget) || 0), 0);
+      const totalDisb = appState.disbursements.filter(d => d.type === "เบิกจ่าย").reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const totalProc = appState.disbursements.filter(d => d.type === "พัสดุ").reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const remaining = Math.max(approvedBudget - totalDisb - totalProc, 0);
+
+      const cardsEl = document.getElementById("disb-summary-cards");
+      if (cardsEl) {
+        cardsEl.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">งบที่ได้รับอนุมัติ</div><div class="text-lg font-bold text-slate-800">${approvedBudget.toLocaleString()} บาท</div></div>
+          <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200"><div class="text-[11px] text-blue-600">ยอดเบิกจ่ายรวม</div><div class="text-lg font-bold text-blue-700">${totalDisb.toLocaleString()} บาท</div></div>
+          <div class="p-3.5 rounded-xl bg-pink-50/70 border border-pink-200"><div class="text-[11px] text-pink-600">ยอดจัดซื้อจัดจ้าง/พัสดุ</div><div class="text-lg font-bold text-pink-700">${totalProc.toLocaleString()} บาท</div></div>
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200"><div class="text-[11px] text-emerald-600">งบคงเหลือ</div><div class="text-lg font-bold text-emerald-700">${remaining.toLocaleString()} บาท</div></div>
+        `;
+      }
+
+      const container = document.getElementById("disbursement-table-container");
+      if (!container) return;
+      const list = currentDisbFilter === "ALL" ? appState.disbursements : appState.disbursements.filter(d => d.type === currentDisbFilter);
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse min-w-[720px] text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-y border-slate-200 text-slate-600">
+              <th class="py-2.5 px-3">โครงการ</th>
+              <th class="py-2.5 px-3">ประเภท</th>
+              <th class="py-2.5 px-3">กิจกรรมย่อย / รายการ</th>
+              <th class="py-2.5 px-3">เลขเอกสาร</th>
+              <th class="py-2.5 px-3 text-right">จำนวนเงิน</th>
+              <th class="py-2.5 px-3 text-center">สถานะ</th>
+              <th class="py-2.5 px-3 text-center">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${list.map(d => `
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2.5 px-3 font-bold">${d.projectCode}</td>
+                <td class="py-2.5 px-3">${d.type}</td>
+                <td class="py-2.5 px-3">${d.activity}</td>
+                <td class="py-2.5 px-3">${d.formCode}</td>
+                <td class="py-2.5 px-3 text-right font-semibold">${(Number(d.amount) || 0).toLocaleString()}</td>
+                <td class="py-2.5 px-3 text-center"><span class="badge-pill bg-slate-100 text-slate-700">${d.status}</span></td>
+                <td class="py-2.5 px-3 text-center"><button type="button" onclick="deleteDisbursement('${d.id}')" class="text-rose-600 hover:underline">ลบ</button></td>
+              </tr>
+            `).join("") || `<tr><td colspan="7" class="py-8 text-center text-slate-400">ยังไม่มีรายการเบิกจ่ายหรือพัสดุ</td></tr>`}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // ==================== TAB 6: QUARTERLY REPORTS ====================
+    function setQuarterlyFilter(q) {
+      currentQuarterlyFilter = q;
+      document.querySelectorAll(".q-filter-btn").forEach(btn => {
+        if (btn.dataset.q === q) {
+          btn.classList.add("bg-slate-800", "text-white");
+          btn.classList.remove("bg-slate-100", "text-slate-600");
+        } else {
+          btn.classList.remove("bg-slate-800", "text-white");
+          btn.classList.add("bg-slate-100", "text-slate-600");
+        }
+      });
+      renderQuarterly();
+    }
+
+    function prefillFromPreviousQuarter() {
+      const code = document.getElementById("qr-project").value;
+      const matches = appState.quarterlyReports.filter(r => r.projectCode === code);
+      if (matches.length === 0) {
+        showToast("ไม่พบรายงานไตรมาสก่อนหน้าของโครงการนี้");
+        return;
+      }
+      const prev = matches[0];
+      document.getElementById("qr-is-continuation").checked = true;
+      document.getElementById("qr-pct").value = prev.achievementPct || 0;
+      document.getElementById("qr-budget-used").value = 0;
+      document.getElementById("qr-who").value = prev.who || "";
+      document.getElementById("qr-what").value = prev.what || "";
+      document.getElementById("qr-why").value = prev.why || "";
+      document.getElementById("qr-how").value = prev.how || "";
+      document.getElementById("qr-when").value = prev.when || "";
+      document.getElementById("qr-where").value = prev.where || "";
+      document.getElementById("qr-target").value = prev.targetGroup || "";
+      document.getElementById("qr-evidence-url").value = prev.evidenceUrl || "";
+      document.getElementById("qr-evidence-files").value = prev.evidenceFiles || "";
+      showToast("คัดลอกข้อมูลจากไตรมาสก่อนหน้ามาเป็นฐานเรียบร้อยแล้ว (รีเซ็ตงบเพิ่มเป็น 0 บาท)");
+    }
+
+    function handleAddQuarterlyReport(e) {
+      e.preventDefault();
+      const report = {
+        id: "QR-" + Date.now(),
+        projectCode: document.getElementById("qr-project").value,
+        quarter: document.getElementById("qr-quarter").value,
+        isContinuation: document.getElementById("qr-is-continuation").checked,
+        achievementPct: Number(document.getElementById("qr-pct").value) || 0,
+        status: document.getElementById("qr-status").value,
+        budgetUsed: Number(document.getElementById("qr-budget-used").value) || 0,
+        issues: document.getElementById("qr-issues").value.trim(),
+        who: document.getElementById("qr-who").value.trim(),
+        what: document.getElementById("qr-what").value.trim(),
+        why: document.getElementById("qr-why").value.trim(),
+        how: document.getElementById("qr-how").value.trim(),
+        when: document.getElementById("qr-when").value.trim(),
+        where: document.getElementById("qr-where").value.trim(),
+        targetGroup: document.getElementById("qr-target").value.trim(),
+        evidenceUrl: document.getElementById("qr-evidence-url").value.trim(),
+        evidenceFiles: document.getElementById("qr-evidence-files").value.trim()
+      };
+      appState.quarterlyReports.unshift(report);
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast(`บันทึกรายงานผล ${report.quarter} โครงการ ${report.projectCode} เรียบร้อยแล้ว`);
+    }
+
+    function deleteQuarterlyReport(id) {
+      appState.quarterlyReports = appState.quarterlyReports.filter(r => r.id !== id);
+      saveState();
+      renderAll();
+      showToast("ลบรายงานผลรายไตรมาสเรียบร้อยแล้ว");
+    }
+
+    function renderQuarterly() {
+      const container = document.getElementById("quarterly-table-container");
+      if (!container) return;
+      const list = currentQuarterlyFilter === "ALL"
+        ? appState.quarterlyReports
+        : appState.quarterlyReports.filter(r => r.quarter === currentQuarterlyFilter);
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse min-w-[780px] text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-y border-slate-200 text-slate-600">
+              <th class="py-2.5 px-3">ไตรมาส</th>
+              <th class="py-2.5 px-3">โครงการ</th>
+              <th class="py-2.5 px-3">สรุปผล / กลุ่มเป้าหมาย</th>
+              <th class="py-2.5 px-3 text-center">ความสำเร็จ</th>
+              <th class="py-2.5 px-3 text-right">งบที่ใช้เพิ่ม</th>
+              <th class="py-2.5 px-3 text-center">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${list.map(r => `
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2.5 px-3 whitespace-nowrap">
+                  <div class="font-bold">${r.quarter}</div>
+                  ${r.isContinuation ? `<span class="badge-pill bg-pink-50 text-pink-700 mt-0.5">ต่อเนื่อง</span>` : ""}
+                </td>
+                <td class="py-2.5 px-3 font-semibold">${r.projectCode}</td>
+                <td class="py-2.5 px-3 max-w-[320px]">
+                  <div class="font-medium text-slate-800">${r.what || "-"}</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">${r.targetGroup || ""} ${r.where ? `• ${r.where}` : ""}</div>
+                </td>
+                <td class="py-2.5 px-3 text-center font-bold text-blue-600">${r.achievementPct}%</td>
+                <td class="py-2.5 px-3 text-right">${(Number(r.budgetUsed) || 0).toLocaleString()}</td>
+                <td class="py-2.5 px-3 text-center"><button type="button" onclick="deleteQuarterlyReport('${r.id}')" class="text-rose-600 hover:underline">ลบ</button></td>
+              </tr>
+            `).join("") || `<tr><td colspan="6" class="py-8 text-center text-slate-400">ยังไม่มีรายงานผลรายไตรมาส</td></tr>`}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // ==================== TAB 7: SDU GOAL PLUS+ ====================
+    function renderSDUGoal() {
+      const container = document.getElementById("sdu-goal-container");
+      const chartEl = document.getElementById("sdu-goal-chart");
+      if (!container) return;
+
+      const selectedPower = document.getElementById("sdu-power-filter")?.value || "ALL";
+      const filteredKrs = selectedPower === "ALL"
+        ? SDU_GOAL_KRS
+        : SDU_GOAL_KRS.filter(k => k.power === selectedPower);
+
+      if (chartEl) {
+        let chartItems = [];
+        if (currentSduChartMode === "POWER") {
+          const powerLabels = {
+            P1: "P1: Student & Alumni (Ready to Work)",
+            P2: "P2: Academic Excellence",
+            P3: "P3: Research & Innovation",
+            P4: "P4: Community Engagement",
+            P5: "P5: Next Learning Ecosystem (OWL)",
+            MGMT: "MGMT: Power of Management"
+          };
+          const keys = selectedPower === "ALL" ? ["P1", "P2", "P3", "P4", "P5", "MGMT"] : [selectedPower];
+          chartItems = keys.map(pk => {
+            const projs = appState.projects.filter(p => (p.krCode || "").startsWith(pk));
+            const approved = projs.filter(p => p.approvalStatus === "ได้รับอนุมัติ").length;
+            const qrList = appState.quarterlyReports.filter(r => projs.some(p => p.code === r.projectCode));
+            const avgPct = qrList.length > 0 ? Math.round(qrList.reduce((s, r) => s + (Number(r.achievementPct) || 0), 0) / qrList.length) : 0;
+            return { label: powerLabels[pk] || pk, count: projs.length, approved, avgPct };
+          });
+        } else if (currentSduChartMode === "OBJ") {
+          const objMap = {};
+          filteredKrs.forEach(k => {
+            const parts = k.code.split("-");
+            const objKey = parts.length > 1 && parts[1].startsWith("KR")
+              ? `${parts[0]}-Obj.${parts[1].replace("KR", "").split(".")[0]}`
+              : `${k.power}-Mgmt`;
+            if (!objMap[objKey]) objMap[objKey] = { label: objKey, krCodes: [] };
+            objMap[objKey].krCodes.push(k.code);
+          });
+          chartItems = Object.values(objMap).map(o => {
+            const projs = appState.projects.filter(p => o.krCodes.includes(p.krCode));
+            const approved = projs.filter(p => p.approvalStatus === "ได้รับอนุมัติ").length;
+            const qrList = appState.quarterlyReports.filter(r => projs.some(p => p.code === r.projectCode));
+            const avgPct = qrList.length > 0 ? Math.round(qrList.reduce((s, r) => s + (Number(r.achievementPct) || 0), 0) / qrList.length) : 0;
+            return { label: `${o.label} (${o.krCodes.join(", ")})`, count: projs.length, approved, avgPct };
+          });
+        } else {
+          chartItems = filteredKrs.map(k => {
+            const projs = appState.projects.filter(p => p.krCode === k.code);
+            const approved = projs.filter(p => p.approvalStatus === "ได้รับอนุมัติ").length;
+            const qrList = appState.quarterlyReports.filter(r => projs.some(p => p.code === r.projectCode));
+            const avgPct = qrList.length > 0 ? Math.round(qrList.reduce((s, r) => s + (Number(r.achievementPct) || 0), 0) / qrList.length) : 0;
+            return { label: `${k.code} • ${k.label}`, count: projs.length, approved, avgPct };
+          });
+        }
+
+        const maxCount = Math.max(...chartItems.map(i => i.count), 1);
+        chartEl.innerHTML = chartItems.map(item => {
+          const widthPct = item.count > 0 ? Math.max(Math.round((item.count / maxCount) * 100), 6) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-semibold text-slate-700">${item.label}</span>
+                <span class="text-[11px] text-slate-500">อนุมัติ ${item.approved} / ${item.count} โครงการ • คืบหน้าเฉลี่ย <strong class="text-blue-600">${item.avgPct}%</strong></span>
+              </div>
+              <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex items-center">
+                <div class="h-full rounded-full transition-all duration-500" style="width: ${widthPct}%; background: linear-gradient(90deg, #5C9CE6, #D94E7A);"></div>
+              </div>
+            </div>
+          `;
+        }).join("") || `<div class="text-center text-xs text-slate-400 py-4">ไม่พบข้อมูลตัวชี้วัดตามตัวกรองที่เลือก</div>`;
+      }
+
+      const groups = [
+        { title: "กรอบที่ 1: 5 Power หลักของมหาวิทยาลัย", keys: ["P1", "P2", "P3", "P4", "P5"] },
+        { title: "กรอบที่ 2: Power of Management (SDU QA / SDGs / ITA / HAPPY SDU)", keys: ["MGMT"] }
+      ];
+      container.innerHTML = groups.map(g => {
+        const items = filteredKrs.filter(k => g.keys.includes(k.power));
+        if (items.length === 0) return "";
+        return `
+        <div class="stratos-card p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-800">${g.title}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            ${items.map(k => {
+              const count = appState.projects.filter(p => p.krCode === k.code).length;
+              return `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="font-bold text-slate-800">${k.code}</span>
+                    <span class="badge-pill bg-blue-50 text-blue-700">${count} โครงการ</span>
+                  </div>
+                  <div class="font-medium text-slate-700">${k.label}</div>
+                  <div class="text-[11px] text-slate-500 mt-1">เป้าหมาย 2570: ${k.target2570}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+      }).join("");
+    }
+
+    // ==================== TAB 8: QA / SAR REPORT ====================
+    function renderQAReport() {
+      const sel = document.getElementById("qa-kr-select");
+      const out = document.getElementById("qa-report-output");
+      if (!sel || !out) return;
+      const krCode = sel.value || SDU_GOAL_KRS[0].code;
+      const kr = SDU_GOAL_KRS.find(k => k.code === krCode) || SDU_GOAL_KRS[0];
+      const matchedProjects = appState.projects.filter(p => p.krCode === kr.code);
+      const matchedReports = appState.quarterlyReports.filter(r => matchedProjects.some(p => p.code === r.projectCode));
+      const totalUsed = matchedReports.reduce((s, r) => s + (Number(r.budgetUsed) || 0), 0);
+      const avgPct = matchedReports.length > 0 ? Math.round(matchedReports.reduce((s, r) => s + (Number(r.achievementPct) || 0), 0) / matchedReports.length) : 0;
+
+      const evidenceList = matchedReports.flatMap(r => [r.evidenceUrl, r.evidenceFiles]).filter(Boolean).join(" / ") || "อยู่ระหว่างรวบรวมหลักฐานเชิงประจักษ์";
+
+      const p1Text = `ตามเกณฑ์ SDU GOAL Plus+ ประจำปี พ.ศ. 2570 ตัวชี้วัด ${kr.code} (${kr.label}) กำหนดค่าเป้าหมายไว้คือ "${kr.target2570}"`;
+      const p2Text = matchedReports.length > 0
+        ? `คณะวิทยาการจัดการได้ดำเนินการผ่านโครงการที่เชื่อมโยงจำนวน ${matchedProjects.length} โครงการ และมีรายงานผลแล้ว ${matchedReports.length} รายการ โดยสรุปกิจกรรมสำคัญ ได้แก่ ${matchedReports.map((r, i) => `${i + 1}) [${r.quarter}] โครงการ ${r.projectCode} ${r.what || '-'} (กลุ่มเป้าหมาย: ${r.targetGroup || '-'}, สถานที่: ${r.where || '-'})`).join(" ")} คิดเป็นความสำเร็จเฉลี่ยร้อยละ ${avgPct} ใช้งบประมาณจริงรวม ${totalUsed.toLocaleString()} บาท`
+        : `ปัจจุบันคณะวิทยาการจัดการมีโครงการที่เชื่อมโยงกับตัวชี้วัดนี้จำนวน ${matchedProjects.length} โครงการ และยังอยู่ระหว่างรอการบันทึกรายงานผลรายไตรมาสในเมนูที่ 6`;
+      const p3Text = `ผลการดำเนินงานดังกล่าว${avgPct >= 80 ? 'บรรลุตามแนวทางเป้าหมายปี พ.ศ. 2570' : 'อยู่ระหว่างดำเนินการเพื่อขับเคลื่อนสู่เป้าหมายปี พ.ศ. 2570'} โดยมีหลักฐานเชิงประจักษ์ประกอบ ได้แก่ ${evidenceList}`;
+
+      out.innerHTML = `
+        <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-xs">
+          <div class="font-bold text-blue-800 mb-1">ค่าเป้าหมายปี พ.ศ. 2570 (อ้างอิงเอกสารหน้า 11–39)</div>
+          <div class="text-slate-700">${kr.target2570}</div>
+        </div>
+        <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs leading-relaxed text-slate-800" id="qa-copy-text">
+          <p><strong>ย่อหน้าที่ 1 (ค่าเป้าหมายมหาวิทยาลัย):</strong> ${p1Text}</p>
+          <p><strong>ย่อหน้าที่ 2 (ผลการดำเนินงานเชิงประจักษ์):</strong> ${p2Text}</p>
+          <p><strong>ย่อหน้าที่ 3 (สรุปผลบรรลุเป้าหมาย & หลักฐานอ้างอิง):</strong> ${p3Text}</p>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('qa-copy-text').innerText); showToast('คัดลอกร่างคำบรรยาย SAR เรียบร้อยแล้ว');" class="px-4 py-2 rounded-xl font-bold text-white text-xs shadow-sm hover:opacity-90" style="background: linear-gradient(135deg, #D94E7A, #5C9CE6);">
+            📋 คัดลอกร่างคำบรรยาย SAR
+          </button>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      populateProjectSelects();
+      renderDashboard();
+      renderReviewTable();
+      renderProjects();
+      renderDisbursements();
+      renderQuarterly();
+      renderSDUGoal();
+      renderQAReport();
+    }
+
+    document.addEventListener("DOMContentLoaded", renderAll);
+  </script>
+</body>
+</html>
